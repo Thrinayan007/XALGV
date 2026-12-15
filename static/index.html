@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatGPT — Local Autonomous Agent</title>
+  <link rel="stylesheet" href="/static/css/chatgpt.css" />
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <!-- Mobile backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Left Sidebar (ChatGPT exact layout) -->
+    <aside id="sidebar" class="sidebar" aria-label="Chat history sidebar">
+      <div class="sidebar-top">
+        <button id="brandNewChatBtn" class="icon-btn brand-btn" title="Local Autonomous Agent">
+          <span class="brand-logo" id="brandLogoSlot"></span>
+        </button>
+        <div class="sidebar-top-actions">
+          <button id="sidebarSearchBtn" class="icon-btn" title="Search chats (Ctrl+K)" aria-label="Search chats">
+            <span data-icon="search"></span>
+          </button>
+          <button id="collapseSidebarBtn" class="icon-btn" title="Close sidebar" aria-label="Close sidebar">
+            <span data-icon="panelLeft"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-nav">
+        <button id="newChatSidebarBtn" class="sidebar-nav-item primary-nav">
+          <span class="nav-icon" data-icon="newChat"></span>
+          <span>New chat</span>
+          <span class="shortcut-hint">Ctrl+Shift+O</span>
+        </button>
+        <button id="openConnectorsNavBtn" class="sidebar-nav-item">
+          <span class="nav-icon" data-icon="plug"></span>
+          <span>Connectors &amp; MCP</span>
+          <span id="sidebarConnectorCount" class="nav-badge">1</span>
+        </button>
+        <button id="openFilesNavBtn" class="sidebar-nav-item">
+          <span class="nav-icon" data-icon="files"></span>
+          <span>Files &amp; Artifacts</span>
+          <span id="sidebarFilesCount" class="nav-badge hidden">0</span>
+        </button>
+        <button id="openSkillsNavBtn" class="sidebar-nav-item">
+          <span class="nav-icon" data-icon="sparkles"></span>
+          <span>Skills Library</span>
+        </button>
+      </div>
+
+      <div class="sidebar-history-scroll" id="chatHistoryList">
+        <!-- Populated dynamically: Pinned / Today / Yesterday / Previous 7 Days / Older -->
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="openSettingsBtn" class="user-profile-btn">
+          <div class="user-avatar">LA</div>
+          <div class="user-meta">
+            <div class="user-name">Local Agent</div>
+            <div class="user-sub" id="sidebarHardwareStatus">RTX 5060 · 8 GB VRAM</div>
+          </div>
+          <span class="user-settings-icon" data-icon="settings"></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-area">
+      <!-- Top Sticky Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button id="expandSidebarBtn" class="icon-btn hidden" title="Open sidebar" aria-label="Open sidebar">
+            <span data-icon="panelLeft"></span>
+          </button>
+          <button id="headerNewChatBtn" class="icon-btn hidden" title="New chat (Ctrl+Shift+O)" aria-label="New chat">
+            <span data-icon="newChat"></span>
+          </button>
+
+          <!-- Local LLM Models Selector Button (ChatGPT top-left switcher) -->
+          <div class="dropdown-anchor" id="headerModelAnchor">
+            <button id="headerModelBtn" class="model-switcher-btn" aria-haspopup="true" aria-expanded="false" title="Select local LLM model">
+              <span class="model-switcher-label" id="headerModelLabel">Local LLM</span>
+              <span class="model-switcher-tag" id="headerModelTag"></span>
+              <span class="model-status-dot" id="headerModelDot"></span>
+              <span class="chevron-icon" data-icon="chevronDown"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <button id="killSwitchBtn" class="kill-switch-btn hidden" title="Emergency Stop Active Run">
+            <span class="kill-dot"></span>
+            <span>Kill Switch</span>
+          </button>
+
+          <button id="xalgvStatusPill" class="header-pill-btn" title="XALGV Backend &amp; Services Status">
+            <span class="model-status-dot small" id="xalgvStatusDot"></span>
+            <span id="xalgvStatusLabel" class="hide-sm">XALGV</span>
+          </button>
+
+          <button id="tempChatBtn" class="header-pill-btn" title="Toggle Temporary Chat (not saved to history)">
+            <span data-icon="ghostChat"></span>
+            <span class="hide-sm">Temporary</span>
+          </button>
+
+          <button id="toggleInspectorBtn" class="header-pill-btn" title="Toggle Agent Control Loop &amp; Sandbox Inspector">
+            <span data-icon="activity"></span>
+            <span class="hide-sm">Agent Loop</span>
+            <span id="inspectorStepBadge" class="tiny-badge hidden">0</span>
+          </button>
+
+          <button id="themeToggleBtn" class="icon-btn" title="Switch Light / Dark theme" aria-label="Switch theme">
+            <span id="themeIconSlot" data-icon="sun"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Temporary chat indicator banner -->
+      <div id="tempChatBanner" class="temp-banner hidden">
+        <span data-icon="ghostChat"></span>
+        <span>Temporary Chat — This conversation won't appear in history or be saved to SQLite.</span>
+      </div>
+
+      <!-- Center Stage: Empty State OR Messages -->
+      <div id="chatStage" class="chat-stage empty-mode">
+        <!-- Scrollable message feed -->
+        <div id="messagesScroll" class="messages-scroll">
+          <div id="emptyHero" class="empty-hero">
+            <h1 id="emptyHeroTitle">What can I help with?</h1>
+          </div>
+
+          <div id="messagesContainer" class="messages-container"></div>
+          <div id="scrollAnchor"></div>
+        </div>
+
+        <button id="scrollBottomBtn" class="scroll-bottom-btn hidden" title="Scroll to bottom" aria-label="Scroll to bottom">
+          <span data-icon="arrowDown"></span>
+        </button>
+
+        <!-- Composer Dock (Centers on empty chat, docks to bottom when active) -->
+        <div id="composerWrapper" class="composer-wrapper">
+          <div id="composerCard" class="composer-card">
+            <!-- Drag & drop overlay -->
+            <div id="dropOverlay" class="drop-overlay hidden">
+              <span data-icon="upload"></span>
+              <span>Drop files or images to attach</span>
+            </div>
+
+            <!-- Attached Files + Active Connector Chips inside composer -->
+            <div id="composerAttachmentsRow" class="composer-attachments hidden"></div>
+            <div id="composerActiveConnectorsRow" class="composer-active-connectors hidden"></div>
+
+            <!-- Main Auto-Growing Input -->
+            <div class="composer-input-row">
+              <textarea
+                id="promptInput"
+                class="prompt-input"
+                rows="1"
+                placeholder="Ask anything"
+                aria-label="Message input"
+              ></textarea>
+            </div>
+
+            <!-- Composer Bottom Toolbar -->
+            <div class="composer-toolbar">
+              <div class="composer-tools-left">
+                <!-- + Button (Attachments, Library, Skills & Quick Actions) -->
+                <div class="dropdown-anchor">
+                  <button id="plusMenuBtn" class="composer-circle-btn" title="Add photos, files, or skills" aria-haspopup="true" aria-expanded="false">
+                    <span data-icon="plus"></span>
+                  </button>
+                </div>
+
+                <!-- Connectors Dropdown Button (Web search, Files RAG, Sandbox, Browser, MCP...) -->
+                <div class="dropdown-anchor">
+                  <button id="connectorsDropdownBtn" class="composer-pill-btn" title="Toggle connectors (Web search, Files, Sandbox, Browser...)" aria-haspopup="true" aria-expanded="false">
+                    <span data-icon="sliders"></span>
+                    <span>Connectors</span>
+                    <span id="composerConnectorsCount" class="pill-count hidden">0</span>
+                    <span class="mini-chevron" data-icon="chevronDown"></span>
+                  </button>
+                </div>
+
+                <!-- Local LLM Model Switcher Pill inside Composer -->
+                <div class="dropdown-anchor">
+                  <button id="composerModelBtn" class="composer-pill-btn model-pill" title="Select local LLM model" aria-haspopup="true" aria-expanded="false">
+                    <span class="model-status-dot small" id="composerModelDot"></span>
+                    <span id="composerModelLabel">Select model</span>
+                    <span id="composerModelBadge" class="composer-model-badge hidden"></span>
+                    <span class="mini-chevron" data-icon="chevronDown"></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="composer-tools-right">
+                <button id="thinkingToggleBtn" class="composer-icon-pill" title="Toggle Thinking / Reasoning mode">
+                  <span data-icon="brain"></span>
+                  <span class="hide-xs">Think</span>
+                </button>
+                <button id="voiceInputBtn" class="composer-circle-btn subtle" title="Voice dictation" aria-label="Voice dictation">
+                  <span data-icon="mic"></span>
+                </button>
+                <button id="sendOrStopBtn" class="send-btn" title="Send message" aria-label="Send message" disabled>
+                  <span id="sendBtnIcon" data-icon="arrowUp"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty-state quick prompt chips (hidden once messages exist) -->
+          <div id="starterSuggestions" class="starter-suggestions">
+            <button class="suggestion-chip" data-prompt="Search the web for the latest Qwen3 local benchmarks and summarize with citations." data-connectors="web_search">
+              <span class="chip-icon blue" data-icon="globe"></span>
+              <span>Web search &amp; cite</span>
+            </button>
+            <button class="suggestion-chip" data-prompt="Read my attached documents and extract the architecture layers, hardware limits, and expected targets with citations." data-connectors="files_rag">
+              <span class="chip-icon amber" data-icon="files"></span>
+              <span>Analyze files &amp; RAG</span>
+            </button>
+            <button class="suggestion-chip" data-prompt="/run python --version" data-connectors="sandbox_terminal">
+              <span class="chip-icon emerald" data-icon="terminal"></span>
+              <span>Run sandbox command</span>
+            </button>
+            <button class="suggestion-chip" data-prompt="Explain how to optimize an 8B local model inside an 8 GB VRAM budget using Q4_K_M and KV cache quantization." data-connectors="">
+              <span class="chip-icon purple" data-icon="cpu"></span>
+              <span>8 GB VRAM planning</span>
+            </button>
+          </div>
+
+          <div class="composer-disclaimer">
+            Local models run privately on your workstation. Verify sandbox actions and cited sources.
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Collapsible Agent Loop & Sandbox Inspector Drawer -->
+    <aside id="inspectorDrawer" class="inspector-drawer hidden" aria-label="Agent control loop inspector">
+      <div class="inspector-header">
+        <div class="inspector-title">
+          <span data-icon="activity"></span>
+          <span>Agent Control Loop</span>
+        </div>
+        <button id="closeInspectorBtn" class="icon-btn" title="Close inspector">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+
+      <div class="inspector-loop-diagram">
+        <span class="loop-node" data-phase="Observe">Observe</span>
+        <span class="loop-arrow">→</span>
+        <span class="loop-node" data-phase="Decide">Decide</span>
+        <span class="loop-arrow">→</span>
+        <span class="loop-node" data-phase="Permission">Permission</span>
+        <span class="loop-arrow">→</span>
+        <span class="loop-node" data-phase="Act">Act</span>
+        <span class="loop-arrow">→</span>
+        <span class="loop-node" data-phase="Verify">Verify</span>
+      </div>
+
+      <div class="inspector-tabs">
+        <button class="inspector-tab active" data-tab="steps">Live Steps</button>
+        <button class="inspector-tab" data-tab="sources">Sources</button>
+        <button class="inspector-tab" data-tab="artifacts">Artifacts</button>
+        <button class="inspector-tab" data-tab="xalgv">XALGV</button>
+      </div>
+
+      <div id="inspectorBody" class="inspector-body">
+        <div class="inspector-empty">
+          Send a message or enable Sandbox / Web Search / Files connectors to inspect live execution steps, permissions, and verified outputs.
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Shared Floating Popovers (Positioned cleanly via JS) -->
+  <!-- 1. Local LLM Models Selector Popover -->
+  <div id="modelsPopover" class="floating-popover models-popover hidden" role="dialog" aria-label="Local LLM models">
+    <div class="popover-header">
+      <div class="popover-title-row">
+        <span class="popover-title">Local Models</span>
+        <span class="vram-chip" id="modelsVramBadge">8 GB VRAM</span>
+      </div>
+      <div class="popover-header-actions">
+        <button id="rescanModelsBtn" class="popover-action-btn" title="Rescan local models on system">
+          <span data-icon="refresh"></span>
+          <span>Rescan</span>
+        </button>
+        <button id="openModelSettingsBtn" class="icon-btn compact-icon-btn" title="Configure model endpoints">
+          <span data-icon="settings"></span>
+        </button>
+      </div>
+    </div>
+
+    <div id="providerStatusStrip" class="provider-status-strip"></div>
+
+    <div id="modelSearchWrap" class="popover-search-wrap hidden">
+      <span data-icon="search"></span>
+      <input id="modelSearchInput" type="text" placeholder="Search local models…" autocomplete="off" />
+    </div>
+
+    <div id="modelsListContainer" class="popover-scroll-list"></div>
+
+    <div class="popover-footer compact-footer">
+      <label class="popover-toggle-row">
+        <span>
+          <strong>Preview Mode</strong>
+          <small>Test UI &amp; connectors without a running LLM server</small>
+        </span>
+        <input id="demoModeCheckbox" type="checkbox" class="chatgpt-switch" />
+      </label>
+    </div>
+  </div>
+
+  <!-- 2. + Quick Attach & Actions Popover -->
+  <div id="plusPopover" class="floating-popover plus-popover hidden" role="dialog" aria-label="Attach and quick actions">
+    <button id="plusUploadFilesBtn" class="popover-menu-row primary-action">
+      <span class="row-icon" data-icon="paperclip"></span>
+      <span class="row-body">
+        <span class="row-title">Add photos &amp; files</span>
+        <span class="row-desc">Upload PDF, Markdown, CSV, code, or images</span>
+      </span>
+    </button>
+    <button id="plusLibraryFilesBtn" class="popover-menu-row">
+      <span class="row-icon" data-icon="files"></span>
+      <span class="row-body">
+        <span class="row-title">Attach from library</span>
+        <span class="row-desc">Reuse previously uploaded documents</span>
+      </span>
+      <span class="row-chevron" data-icon="chevronRight"></span>
+    </button>
+    <div class="popover-divider"></div>
+    <button id="plusUseSkillBtn" class="popover-menu-row">
+      <span class="row-icon" data-icon="sparkles"></span>
+      <span class="row-body">
+        <span class="row-title">Use a saved skill</span>
+        <span class="row-desc">Insert a reusable agent workflow</span>
+      </span>
+      <span class="row-chevron" data-icon="chevronRight"></span>
+    </button>
+    <button id="plusSandboxCmdBtn" class="popover-menu-row">
+      <span class="row-icon" data-icon="terminal"></span>
+      <span class="row-body">
+        <span class="row-title">Run sandbox command</span>
+        <span class="row-desc">Prepare a /run command in the isolated workspace</span>
+      </span>
+    </button>
+  </div>
+
+  <!-- 3. Connectors Dropdown Popover -->
+  <div id="connectorsPopover" class="floating-popover connectors-popover hidden" role="dialog" aria-label="Connectors menu">
+    <div class="popover-section-label">
+      <span>Connectors</span>
+      <button id="clearConnectorsBtn" class="tiny-text-btn">Reset</button>
+    </div>
+
+    <div id="connectorsListContainer" class="popover-scroll-list"></div>
+
+    <div class="popover-divider"></div>
+    <button id="manageConnectorsPopoverBtn" class="popover-menu-row">
+      <span class="row-icon" data-icon="settings"></span>
+      <span class="row-body">
+        <span class="row-title">Manage connectors &amp; MCP…</span>
+      </span>
+      <span class="row-chevron" data-icon="chevronRight"></span>
+    </button>
+  </div>
+
+  <!-- Hidden multi-file input -->
+  <input id="hiddenFileInput" type="file" multiple class="hidden" />
+
+  <!-- Modal Backdrop & Dialog Container -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div id="modalDialog" class="modal-dialog" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="modalTitle">Dialog</h2>
+        <button id="modalCloseBtn" class="icon-btn" aria-label="Close modal">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
