@@ -1,0 +1,103 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+wheels/
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.template
+
+# IDEs and editors
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
+logs/
+log/
+
+# Runtime data
+*.pid
+*.sock
+*.lock
+
+# Local databases and vector stores
+*.db
+*.sqlite
+*.sqlite3
+data/
+vectordb/
+lancedb/
+
+# Ollama / model files
+*.gguf
+*.safetensors
+*.bin
+models/
+
+# Browser profiles and cache
+workspace/.xbrowser/
+workspace/.browser/
+browser_data/
+browser_profiles/
+browser_cache/
+
+# Temporary files
+tmp/
+temp/
+.cache/
+*.tmp
+*.bak
+*.swp
+
+# Test artifacts
+.coverage.*
+.pytest_cache/
+test-results/
+playwright-report/
+test-results.xml
+
+# Build artifacts
+*.whl
+*.tar.gz
+
+# Docker overrides
+docker-compose.override.yml
+compose.override.yaml
+# Agent traces
+traces/*.jsonl
+
+# Workspace-generated content
+workspace/*
+!workspace/.gitkeep
+
+# Preserve intentional fixtures
+!workspace/ecommerce.html

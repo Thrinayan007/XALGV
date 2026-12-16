@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>Scroll fixture</title>
+<style>html,body{margin:0}#feed{height:700px;overflow:auto;border:1px solid #888}.row{height:60px;border-bottom:1px solid #ddd}
+#tail{height:2000px;background:linear-gradient(#fff,#ccc)}</style>
+<div id="feed"><div id="rows"></div></div><div id="tail">tail</div>
+<script>
+const rows=document.getElementById('rows');
+for(let i=0;i<80;i++){const d=document.createElement('div');d.className='row';d.textContent='row '+i;rows.appendChild(d);}
+window.wheelEvents=0;addEventListener('wheel',()=>window.wheelEvents++,{passive:true});
+</script>

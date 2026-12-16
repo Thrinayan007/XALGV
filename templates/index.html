@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% from 'components/icons.html' import xalgv_logo %}
+{% set page_heading = 'New chat' %}
+
+{% block content %}
+<div class="chat-view" id="chat-view" data-initial-conv="{{ initial_conv_id }}" data-initial-specialist="{{ initial_specialist }}">
+  <div class="chat-scroll" id="chat-scroll">
+    <div class="chat-container">
+      <section class="welcome-screen" id="welcome-screen">
+        <div class="welcome-logo-wrap">{{ xalgv_logo() }}</div>
+        <h1 class="welcome-title">Where should we start?</h1>
+        <p class="welcome-subtitle">Your local AI workspace. Browse, research, code, and automate with XALGV.</p>
+        <div class="suggestion-grid">
+          <button type="button" class="suggestion-card" data-specialist="browser" data-prompt="Open https://example.com, save a viewport screenshot to /workspace/evidence/example.png, and describe what is on the page.">
+            <span class="suggestion-card-head"><i data-lucide="monitor"></i><span>Browser</span></span>
+            <span class="suggestion-card-desc">Browse websites and perform computer-use tasks.</span>
+          </button>
+          <button type="button" class="suggestion-card" data-specialist="research" data-prompt="Search the web for the latest Ollama release notes, gather verified source URLs, and summarize key changes.">
+            <span class="suggestion-card-head"><i data-lucide="globe"></i><span>Research</span></span>
+            <span class="suggestion-card-desc">Search the web and gather evidence.</span>
+          </button>
+          <button type="button" class="suggestion-card" data-specialist="coding" data-prompt="Write a clean Python script in /workspace/hello_report.py that summarizes JSON records and verify its contents.">
+            <span class="suggestion-card-head"><i data-lucide="code-2"></i><span>Coding</span></span>
+            <span class="suggestion-card-desc">Write, analyze, and execute code when authorized.</span>
+          </button>
+          <button type="button" class="suggestion-card" data-specialist="document" data-prompt="Create a structured summary document at /workspace/overview.docx and convert it to PDF for review.">
+            <span class="suggestion-card-head"><i data-lucide="file-text"></i><span>Documents</span></span>
+            <span class="suggestion-card-desc">Create, convert, and manage documents.</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="message-list" id="message-list" hidden></div>
+    </div>
+  </div>
+
+  <div class="composer-dock">
+    <div class="composer-inner">
+      <form id="composer-form" class="composer-box">
+        <div class="composer-attachment-bar" id="composer-attachment-bar" hidden>
+          <img id="composer-attachment-thumb" class="composer-attachment-thumb" alt="Attached screenshot preview">
+          <span id="composer-attachment-name" class="list-item-sub" style="flex:1;"></span>
+          <button type="button" class="icon-btn" id="composer-attachment-clear" title="Remove attachment" aria-label="Remove attachment">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <textarea id="composer-input" class="composer-textarea" rows="1" maxlength="12000" placeholder="Message XALGV..." aria-label="Message XALGV"></textarea>
+
+        <div class="composer-toolbar">
+          <div class="composer-tools-left">
+            <input type="file" id="composer-file-input" accept="image/png,image/jpeg" hidden>
+            <button type="button" class="icon-btn" id="composer-attach-btn" title="Attach PNG or JPEG screenshot" aria-label="Attach image">
+              <i data-lucide="paperclip"></i>
+            </button>
+            <select id="composer-specialist" class="specialist-pill-select" aria-label="Active specialist">
+              <option value="general">Workspace (All Tools)</option>
+              <option value="browser">Browser Specialist</option>
+              <option value="research">Research Specialist</option>
+              <option value="coding">Coding Specialist</option>
+              <option value="document">Document Specialist</option>
+            </select>
+          </div>
+
+          <div class="composer-tools-right">
+            <button type="button" class="composer-stop-btn" id="composer-stop-btn" hidden>
+              <i data-lucide="square"></i>
+              <span>Stop</span>
+            </button>
+            <button type="submit" class="composer-send-btn" id="composer-send-btn" title="Send message" aria-label="Send message" disabled>
+              <i data-lucide="arrow-up"></i>
+            </button>
+          </div>
+        </div>
+      </form>
+      <div class="composer-footnote">
+        XALGV runs locally via Ollama and Docker Sandbox. Page contents and screenshots are treated as untrusted data.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

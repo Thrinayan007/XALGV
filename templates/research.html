@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% set page_heading = 'Research' %}
+
+{% block content %}
+<div class="page-scroll">
+  <div class="page-container" id="research-page">
+    <div class="page-header">
+      <div>
+        <h1>Research &amp; Web Evidence</h1>
+        <p>Search public web sources via local SearXNG and inspect logged research traces.</p>
+      </div>
+    </div>
+
+    <form class="panel-card" id="research-search-form">
+      <h2>SearXNG Query</h2>
+      <div class="field-row">
+        <input type="text" class="text-input" id="research-query-input" placeholder="Search query (e.g. ollama release notes)" maxlength="400" required>
+        <select class="select-input" id="research-max-results" aria-label="Max results">
+          <option value="5">5 results</option>
+          <option value="8">8 results</option>
+          <option value="10">10 results</option>
+        </select>
+        <button type="submit" class="btn btn-primary" id="research-search-btn"><i data-lucide="search"></i><span>Search</span></button>
+      </div>
+      <div id="research-error" class="banner-error" hidden></div>
+    </form>
+
+    <div class="panel-card">
+      <h2>Search Results</h2>
+      <div class="list-stack" id="research-results-list">
+        <div class="list-item-sub">Run a query above to inspect cited sources from SearXNG.</div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h2>Logged Search History</h2>
+      <div class="list-stack" id="research-history-list">
+        <div class="list-item-sub">Loading search history...</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

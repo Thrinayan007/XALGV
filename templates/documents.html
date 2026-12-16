@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% set page_heading = 'Documents' %}
+
+{% block content %}
+<div class="page-scroll">
+  <div class="page-container" id="documents-page">
+    <div class="page-header">
+      <div>
+        <h1>Documents &amp; Artifacts</h1>
+        <p>Preview, convert with LibreOffice, and download generated documents from the workspace.</p>
+      </div>
+      <button type="button" class="btn" id="documents-refresh-btn"><i data-lucide="refresh-cw"></i><span>Refresh</span></button>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel-card">
+        <h2>LibreOffice Sandbox Status</h2>
+        <div id="documents-office-status" class="list-item-sub">Checking LibreOffice...</div>
+      </div>
+
+      <form class="panel-card" id="documents-convert-form">
+        <h2>Convert Document</h2>
+        <div class="field-row">
+          <select class="select-input" id="documents-source-select" style="flex:1;min-width:180px;" required>
+            <option value="">Select workspace document...</option>
+          </select>
+          <select class="select-input" id="documents-format-select">
+            <option value="pdf">PDF (.pdf)</option>
+            <option value="docx">Word (.docx)</option>
+            <option value="xlsx">Excel (.xlsx)</option>
+            <option value="pptx">PowerPoint (.pptx)</option>
+            <option value="csv">CSV (.csv)</option>
+            <option value="txt">Text (.txt)</option>
+          </select>
+          <button type="submit" class="btn btn-primary" id="documents-convert-btn">Convert</button>
+        </div>
+        <div id="documents-convert-status" class="list-item-sub"></div>
+      </form>
+    </div>
+
+    <div class="panel-card">
+      <h2>Workspace Documents &amp; Artifacts</h2>
+      <div class="list-stack" id="documents-files-list">
+        <div class="list-item-sub">Loading documents...</div>
+      </div>
+    </div>
+
+    <div class="panel-card" id="documents-preview-card" hidden>
+      <h2 id="documents-preview-title">Document Preview</h2>
+      <div class="gallery-grid" id="documents-preview-gallery"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

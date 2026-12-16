@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title or 'XALGV' }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='assets/xalgv-logo.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/github-dark.min.css" id="hljs-theme-dark">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/github.min.css" id="hljs-theme-light" disabled>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('xalgv-theme'); } catch (e) {}
+      var pref = (saved === 'light' || saved === 'dark')
+        ? saved
+        : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', pref);
+    })();
+  </script>
+</head>
+<body data-page="{{ active_nav }}">
+  <div class="app-shell" id="app-shell">
+    {% include 'components/sidebar.html' %}
+    <div class="workspace-main">
+      {% include 'components/topbar.html' %}
+      <div class="banner-error" id="global-ollama-banner" style="margin: 10px 16px 0;" {% if initial_models_state.status == 'connected' and initial_models_state.models %}hidden{% endif %}>
+        <span id="global-ollama-banner-text">{{ initial_models_state.error or '' }}</span>
+        <button type="button" class="btn" id="banner-retry-models">Retry</button>
+      </div>
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+
+  <script id="initial-models-json" type="application/json">{{ initial_models_state | tojson }}</script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.0/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/common.min.js"></script>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/models.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/agent-status.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

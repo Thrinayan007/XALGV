@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% set page_heading = 'Settings' %}
+
+{% block content %}
+<div class="page-scroll">
+  <div class="page-container" id="settings-page">
+    <div class="page-header">
+      <div>
+        <h1>Settings</h1>
+        <p>Appearance, dynamic Ollama models, runtime configuration, and local service health.</p>
+      </div>
+      <button type="button" class="btn" id="settings-refresh-btn"><i data-lucide="refresh-cw"></i><span>Refresh</span></button>
+    </div>
+
+    <div class="panel-card">
+      <h2>Appearance</h2>
+      <div class="kv-row" style="border-bottom:0;padding-bottom:0;">
+        <div>
+          <div style="font-weight:500;">Theme</div>
+          <div class="list-item-sub">Choose Light, Dark, or follow your operating system preference.</div>
+        </div>
+        <div class="segmented" id="settings-theme-segmented">
+          <button type="button" data-theme-choice="system">System</button>
+          <button type="button" data-theme-choice="light">Light</button>
+          <button type="button" data-theme-choice="dark">Dark</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="page-header">
+        <h2>Ollama &amp; Models</h2>
+        <button type="button" class="btn" id="settings-refresh-models-btn"><i data-lucide="refresh-cw"></i><span>Refresh Installed Models</span></button>
+      </div>
+      <div class="kv-list" id="settings-models-kv">
+        <div class="kv-row"><span class="kv-label">Loading...</span><span class="kv-value"></span></div>
+      </div>
+      <div class="list-stack" id="settings-models-list"></div>
+    </div>
+
+    <div class="panel-card">
+      <h2>Agent Configuration &amp; Service Health</h2>
+      <div class="kv-list" id="settings-agent-kv">
+        <div class="kv-row"><span class="kv-label">Loading...</span><span class="kv-value"></span></div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h2>Registered Specialists</h2>
+      <div class="grid-2" id="settings-specialists-grid"></div>
+    </div>
+
+    <div class="panel-card">
+      <h2>About XALGV</h2>
+      <div class="kv-list" id="settings-about-kv"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

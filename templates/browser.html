@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% set page_heading = 'Browser' %}
+
+{% block content %}
+<div class="page-scroll">
+  <div class="page-container" id="browser-page">
+    <div class="page-header">
+      <div>
+        <h1>Browser Sandbox</h1>
+        <p>Live Chromium session state, noVNC viewer, captured screenshots, and browser run history.</p>
+      </div>
+      <div class="field-row">
+        <button type="button" class="btn" id="browser-start-btn"><i data-lucide="play"></i><span>Start Session</span></button>
+        <button type="button" class="btn" id="browser-restart-btn"><i data-lucide="rotate-cw"></i><span>Restart</span></button>
+        <a class="btn btn-primary" id="browser-novnc-link" href="http://127.0.0.1:6080/vnc.html?autoconnect=true&path=websockify" target="_blank" rel="noopener">
+          <i data-lucide="external-link"></i><span>Open noVNC</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel-card">
+        <h2>Session Status</h2>
+        <div class="kv-list" id="browser-session-kv">
+          <div class="kv-row"><span class="kv-label">Status</span><span class="kv-value">Loading...</span></div>
+        </div>
+      </div>
+      <div class="panel-card">
+        <h2>Open Tabs</h2>
+        <pre class="mono-box" id="browser-tabs-box">Loading...</pre>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="page-header">
+        <h2>Live Browser View (noVNC)</h2>
+        <button type="button" class="btn" id="browser-toggle-embed">Load Embedded Viewer</button>
+      </div>
+      <div id="browser-novnc-container" hidden>
+        <iframe id="browser-novnc-frame" class="novnc-frame" title="XALGV Sandbox noVNC"></iframe>
+      </div>
+      <p class="list-item-sub" id="browser-novnc-hint">Click "Load Embedded Viewer" or "Open noVNC" to watch the sandbox Chromium desktop live.</p>
+    </div>
+
+    <div class="panel-card">
+      <h2>Screenshot &amp; Evidence Gallery</h2>
+      <div class="gallery-grid" id="browser-gallery">
+        <div class="list-item-sub">Loading screenshots...</div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h2>Recent Agent Runs</h2>
+      <div class="list-stack" id="browser-runs-list">
+        <div class="list-item-sub">Loading run history...</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

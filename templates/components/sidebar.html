@@ -1,0 +1,86 @@
+{% from 'components/icons.html' import xalgv_logo %}
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+<aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+  <div class="sidebar-top">
+    <div class="sidebar-brand-row">
+      <a class="brand-link" href="/" title="XALGV Workspace">
+        {{ xalgv_logo('brand-logo') }}
+        <span>XALGV</span>
+      </a>
+      <button type="button" class="icon-btn" id="sidebar-collapse-btn" title="Collapse sidebar" aria-label="Collapse sidebar">
+        <i data-lucide="panel-left-close"></i>
+      </button>
+    </div>
+
+    <button type="button" class="sidebar-new-chat" id="new-chat-btn">
+      <i data-lucide="plus"></i>
+      <span>New chat</span>
+    </button>
+
+    <div class="sidebar-search">
+      <i data-lucide="search"></i>
+      <input type="search" id="conversation-search" placeholder="Search conversations" aria-label="Search conversations" autocomplete="off">
+    </div>
+  </div>
+
+  <nav class="sidebar-nav" aria-label="Workspace views">
+    <a class="nav-item {{ 'active' if active_nav == 'chats' else '' }}" href="/">
+      <i data-lucide="message-square"></i>
+      <span>Chats</span>
+    </a>
+    <a class="nav-item {{ 'active' if active_nav == 'research' else '' }}" href="/research">
+      <i data-lucide="globe"></i>
+      <span>Research</span>
+    </a>
+    <a class="nav-item {{ 'active' if active_nav == 'browser' else '' }}" href="/browser">
+      <i data-lucide="monitor"></i>
+      <span>Browser</span>
+    </a>
+    <a class="nav-item {{ 'active' if active_nav == 'documents' else '' }}" href="/documents">
+      <i data-lucide="file-text"></i>
+      <span>Documents</span>
+    </a>
+    <a class="nav-item {{ 'active' if active_nav == 'coding' else '' }}" href="/coding">
+      <i data-lucide="code-2"></i>
+      <span>Coding</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-history">
+    <div class="history-heading">Recent chats</div>
+    <div class="history-list" id="conversation-list">
+      <div class="history-empty">No conversations yet</div>
+    </div>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="sidebar-status-card" id="sidebar-ollama-card">
+      <div class="sidebar-status-meta">
+        <div class="sidebar-status-model" id="sidebar-active-model">
+          {{ initial_models_state.active_model or 'No model selected' }}
+        </div>
+        <div class="sidebar-status-sub">
+          <span class="status-dot {{ initial_models_state.status }}" id="sidebar-ollama-dot"></span>
+          <span id="sidebar-ollama-text">
+            {% if initial_models_state.status == 'connected' %}Ollama connected
+            {% elif initial_models_state.status == 'error' %}Ollama error
+            {% else %}Ollama disconnected{% endif %}
+          </span>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="sidebar-refresh-models" title="Refresh Ollama models" aria-label="Refresh Ollama models">
+        <i data-lucide="refresh-cw"></i>
+      </button>
+    </div>
+
+    <div class="sidebar-bottom-actions">
+      <a class="sidebar-footer-link {{ 'active' if active_nav == 'settings' else '' }}" href="/settings">
+        <i data-lucide="settings"></i>
+        <span>Settings</span>
+      </a>
+      <button type="button" class="icon-btn" id="theme-toggle-btn" title="Toggle light or dark theme" aria-label="Toggle theme">
+        <i data-lucide="sun-moon"></i>
+      </button>
+    </div>
+  </div>
+</aside>

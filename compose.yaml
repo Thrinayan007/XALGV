@@ -1,0 +1,108 @@
+# XALGV — local agent stack.
+#
+#   docker compose up -d                       sandbox + search            (use the CLI from your host)
+#   docker compose --profile agent up -d       ... plus the agent web UI at http://localhost:7860
+#   docker compose --profile ollama up -d      ... plus a bundled Ollama (if you do not run it on the host)
+#
+# Images come from Docker Hub when XALGV_REGISTRY is set (docker compose pull), otherwise they are built here.
+# Ollama on the host is reached via host.docker.internal.
+
+name: xalgv
+
+services:
+  searxng:
+    image: searxng/searxng:latest
+    container_name: local_agent_searxng
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./searxng:/etc/searxng:rw
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID, DAC_OVERRIDE]
+
+  sandbox:
+    image: ${XALGV_REGISTRY:-xalgv}/xalgv-sandbox:${XALGV_TAG:-latest}
+    build:
+      context: ./sandbox
+      dockerfile: Dockerfile
+    container_name: xalgv_sandbox
+    ports:
+      - "127.0.0.1:9000:9000"   # tool server API
+      - "127.0.0.1:6080:6080"   # noVNC: watch the agent's browser live at http://localhost:6080/vnc.html
+    volumes:
+      - ./workspace:/workspace:rw
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 4g
+    shm_size: "1g"             # Chromium crashes on heavy pages with the 64 MB default
+    cpus: 2.0
+    init: true
+    # Docker Desktop's embedded DNS sometimes drops queries, which looks like "no internet" to the browser.
+    dns: ["1.1.1.1", "8.8.8.8"]
+    healthcheck:
+      test: ["CMD", "python3", "/opt/tool_server/healthcheck.py"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    environment:
+      - DISPLAY=:99
+      - XVFB_RESOLUTION=${XVFB_RESOLUTION:-1280x720x24}
+      - XBROWSER_SCOPE=${XBROWSER_SCOPE:-default}
+      - XBROWSER_ALLOWED_DOMAINS=${XBROWSER_ALLOWED_DOMAINS:-}
+      - XBROWSER_DENIED_DOMAINS=${XBROWSER_DENIED_DOMAINS:-}
+      - XBROWSER_LOCAL_ORIGINS=${XBROWSER_LOCAL_ORIGINS:-}
+      - XBROWSER_ADMIN_TOKEN=${XBROWSER_ADMIN_TOKEN:-}
+      - XBROWSER_REVIEW_INTERACTIONS=${XBROWSER_REVIEW_INTERACTIONS:-0}
+      - XBROWSER_BACKGROUND_WRITES=${XBROWSER_BACKGROUND_WRITES:-same-site}
+      - XBROWSER_CURSOR=${XBROWSER_CURSOR:-1}
+      - SANDBOX_ADMIN_TOKEN=${SANDBOX_ADMIN_TOKEN:-}
+
+  agent:
+    profiles: ["agent"]
+    image: ${XALGV_REGISTRY:-xalgv}/xalgv-agent:${XALGV_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: xalgv_agent
+    depends_on:
+      sandbox:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:7860:7860"
+    volumes:
+      - ./workspace:/app/workspace:rw
+      - ./data:/app/data:rw
+      - ./traces:/app/traces:rw
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Linux hosts; Docker Desktop already provides it
+    environment:
+      - XALGV_OLLAMA_URL=${XALGV_OLLAMA_URL:-http://host.docker.internal:11434}
+      - XALGV_SANDBOX_URL=http://sandbox:9000
+      - XALGV_SEARXNG_URL=http://searxng:8080
+      - XALGV_DATA_DIR=/app/data
+      - XALGV_SANDBOX_ADMIN_TOKEN=${SANDBOX_ADMIN_TOKEN:-}
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama:latest
+    container_name: xalgv_ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    restart: unless-stopped
+    # NVIDIA GPU: install the NVIDIA Container Toolkit, then uncomment.
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices: [{driver: nvidia, count: all, capabilities: [gpu]}]
+
+volumes:
+  ollama:

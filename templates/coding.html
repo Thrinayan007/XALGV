@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% set page_heading = 'Coding' %}
+
+{% block content %}
+<div class="page-scroll">
+  <div class="page-container" id="coding-page">
+    <div class="page-header">
+      <div>
+        <h1>Coding &amp; Workspace Files</h1>
+        <p>Inspect workspace source files and tool execution logs from agent runs.</p>
+      </div>
+      <button type="button" class="btn" id="coding-refresh-btn"><i data-lucide="refresh-cw"></i><span>Refresh</span></button>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel-card">
+        <h2>Workspace Files</h2>
+        <div class="list-stack" id="coding-files-list">
+          <div class="list-item-sub">Loading workspace files...</div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="page-header">
+          <h2 id="coding-preview-title">File Preview</h2>
+          <button type="button" class="btn" id="coding-copy-btn" hidden><i data-lucide="copy"></i><span>Copy</span></button>
+        </div>
+        <div id="coding-preview-body">
+          <div class="list-item-sub">Select a workspace file on the left to inspect its contents.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h2>Recent File &amp; Execution Logs</h2>
+      <div class="list-stack" id="coding-steps-list">
+        <div class="list-item-sub">Loading execution logs...</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

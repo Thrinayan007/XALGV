@@ -1,0 +1,14 @@
+.git
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+workspace/*
+!workspace/.gitkeep
+traces/*
+data/*
+!data/.gitkeep
+unit_test_output.txt
+*.zip
+tests
+.env

@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><title>Document scroll</title>
+<style>body{margin:0;height:6000px;background:linear-gradient(#fff,#99c)}#b{position:absolute;top:3000px;left:200px}</style>
+<button id="b" onclick="document.title='clicked-below-fold'">Far button</button>
+<script>window.wheelEvents=0;addEventListener('wheel',()=>window.wheelEvents++,{passive:true});</script>

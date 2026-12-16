@@ -1,0 +1,42 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <button type="button" class="icon-btn" id="sidebar-expand-btn" title="Toggle sidebar" aria-label="Toggle sidebar">
+      <i data-lucide="panel-left"></i>
+    </button>
+    <span class="topbar-title" id="topbar-title">{{ page_heading or 'New chat' }}</span>
+  </div>
+
+  <div class="topbar-right">
+    <div class="model-picker">
+      <select class="model-select" id="topbar-model-select" aria-label="Select Ollama model" title="Active Ollama model">
+        {% if initial_models_state.models %}
+          {% for m in initial_models_state.models %}
+            <option value="{{ m.name }}"
+              {% if m.name == initial_models_state.active_model %}selected{% endif %}
+              {% if m.is_embedding %}disabled{% endif %}>
+              {{ m.name }}{% if m.is_embedding %} (embedding){% endif %}
+            </option>
+          {% endfor %}
+        {% else %}
+          <option value="">No models available</option>
+        {% endif %}
+      </select>
+      <button type="button" class="icon-btn" id="topbar-refresh-models" title="Refresh installed Ollama models" aria-label="Refresh Ollama models">
+        <i data-lucide="refresh-cw"></i>
+      </button>
+    </div>
+
+    <span class="status-pill {{ initial_models_state.status }} hide-mobile" id="topbar-ollama-pill" title="Ollama connection status">
+      <span class="status-dot"></span>
+      <span id="topbar-ollama-label">
+        {% if initial_models_state.status == 'connected' %}Connected
+        {% elif initial_models_state.status == 'error' %}Error
+        {% else %}Disconnected{% endif %}
+      </span>
+    </span>
+
+    <button type="button" class="icon-btn" id="topbar-new-chat-btn" title="New conversation" aria-label="New conversation">
+      <i data-lucide="square-pen"></i>
+    </button>
+  </div>
+</header>
