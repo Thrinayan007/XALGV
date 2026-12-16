@@ -1,1 +1,0 @@
-RTX 5060 has 8 GB VRAM. Orchestrator uses Qwen3-8B Q4_K_M.
